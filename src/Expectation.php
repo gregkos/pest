@@ -639,8 +639,11 @@ final class Expectation
 
     /**
      * Not supported.
+     *
+     * @param  array<int, string>|string  $methods
+     * @param  array<int, string>|string  $ignoringMethodsWithAttributes
      */
-    public function toHaveProtectedMethodsBesides(): void
+    public function toHaveProtectedMethodsBesides(array|string $methods = [], array|string $ignoringMethodsWithAttributes = []): void
     {
         throw InvalidExpectation::fromMethods(['toHaveProtectedMethodsBesides']);
     }

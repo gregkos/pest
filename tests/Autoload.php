@@ -2,6 +2,8 @@
 
 use Pest\Plugin;
 
+require_once __DIR__.'/Fixtures/Laravel/Illuminate/Database/Eloquent/Attributes/Scope.php';
+
 trait PluginTrait
 {
     public function assertPluginTraitGotRegistered(): void

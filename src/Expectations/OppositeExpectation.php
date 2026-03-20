@@ -359,13 +359,16 @@ final readonly class OppositeExpectation
     }
 
     /**
-     * Asserts that the given expectation target not to have the protected methods besides the given methods.
+     * Asserts that the given expectation target not to have the protected methods besides the given methods,
+     * while optionally ignoring methods annotated with the given attributes.
      *
      * @param  array<int, string>|string  $methods
+     * @param  array<int, string>|string  $ignoringMethodsWithAttributes
      */
-    public function toHaveProtectedMethodsBesides(array|string $methods): ArchExpectation
+    public function toHaveProtectedMethodsBesides(array|string $methods, array|string $ignoringMethodsWithAttributes = []): ArchExpectation
     {
         $methods = is_array($methods) ? $methods : [$methods];
+        $ignoringMethodsWithAttributes = is_array($ignoringMethodsWithAttributes) ? $ignoringMethodsWithAttributes : [$ignoringMethodsWithAttributes];
 
         $state = new stdClass;
 
@@ -374,12 +377,21 @@ final readonly class OppositeExpectation
 
         return Targeted::make(
             $original,
-            function (ObjectDescription $object) use ($methods, &$state): bool {
+            function (ObjectDescription $object) use ($methods, $ignoringMethodsWithAttributes, &$state): bool {
                 $reflectionMethods = isset($object->reflectionClass)
                     ? Reflection::getMethodsFromReflectionClass($object->reflectionClass, ReflectionMethod::IS_PROTECTED)
                     : [];
 
                 foreach ($reflectionMethods as $reflectionMethod) {
+                    $shouldIgnoreMethod = array_any(
+                        $ignoringMethodsWithAttributes,
+                        fn (string $attribute): bool => $reflectionMethod->getAttributes($attribute) !== [],
+                    );
+
+                    if ($shouldIgnoreMethod) {
+                        continue;
+                    }
+
                     if (! in_array($reflectionMethod->name, $methods, true)) {
                         $state->contains = 'protected function '.$reflectionMethod->name;
 
@@ -401,7 +413,7 @@ final readonly class OppositeExpectation
      */
     public function toHaveProtectedMethods(): ArchExpectation
     {
-        return $this->toHaveProtectedMethodsBesides([]);
+        return $this->toHaveProtectedMethodsBesides([], []);
     }
 
     /**
