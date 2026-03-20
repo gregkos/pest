@@ -383,10 +383,15 @@ final readonly class OppositeExpectation
                     : [];
 
                 foreach ($reflectionMethods as $reflectionMethod) {
-                    $shouldIgnoreMethod = array_any(
-                        $ignoringMethodsWithAttributes,
-                        fn (string $attribute): bool => $reflectionMethod->getAttributes($attribute) !== [],
-                    );
+                    $shouldIgnoreMethod = false;
+
+                    foreach ($ignoringMethodsWithAttributes as $attribute) {
+                        if ($reflectionMethod->getAttributes($attribute) !== []) {
+                            $shouldIgnoreMethod = true;
+
+                            break;
+                        }
+                    }
 
                     if ($shouldIgnoreMethod) {
                         continue;
